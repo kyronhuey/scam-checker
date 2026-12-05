@@ -88,8 +88,7 @@ footer{font-size:.9rem;color:var(--muted)}
 <div id="result" aria-live="polite" tabindex="-1"></div>
 
 <section class="card cta" id="cta" hidden>
-  <h2>Want to know about new scams first?</h2>
-  <p>I post breakdowns of real scam messages, the red-flags checklist and alerts for free on Kyron Kunovic: Scam Teardowns. <a id="cta-link" href="#" rel="noopener noreferrer">Follow along</a></p>
+  <p><a id="cta-link" href="#" rel="noopener noreferrer">Support my work on Patreon</a></p>
 </section>
 
 <section class="card">
@@ -663,10 +662,8 @@ footer{font-size:.9rem;color:var(--muted)}
   var CONFIG = {
     // Confirmed. Shown in the footer as "Made by Kyron Kunovic".
     makerName: 'Kyron Kunovic',
-    // Page name: Kyron Kunovic: Scam Teardowns
-    // Paste the live https URL once the Patreon page exists, then run: node build.js
-    // Leave as '' so the call-to-action stays hidden. Do not put a fake or example URL here.
-    patreonUrl: ''
+    // Live creator page. The call-to-action is a single first-person link.
+    patreonUrl: 'https://www.patreon.com/cw/kyronkunovic'
   };
   var MAX = ScamEngine.MAX_MESSAGES;
   var $ = function (id) { return document.getElementById(id); };
