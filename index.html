@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No network: default-src 'none' blocks every outbound request type (scripts, images, fonts, frames, connections). Inline script/style only. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Is this message a scam? Free checker</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#15181d;--muted:#555d68;--card:#fff;--line:#c9ced6;--accent:#1d4ed8;--hi:#a61b1b;--hi-bg:#fdecec;--su:#8a5300;--su-bg:#fff3dc;--lo:#3d4650;--lo-bg:#eceff3}
+@media (prefers-color-scheme:dark){:root{--bg:#12151a;--fg:#eceff4;--muted:#a8b0bb;--card:#1b2027;--line:#3a424d;--accent:#8ab4ff;--hi:#ff9a9a;--hi-bg:#3a1b1b;--su:#ffcf80;--su-bg:#3a2a10;--lo:#d3d9e0;--lo-bg:#262c34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:0 0 .4em}
+.lead{color:var(--muted);margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+label,legend{font-weight:600}
+textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:140px;resize:vertical}
+fieldset{border:2px solid var(--line);border-radius:8px;padding:8px 12px;margin:14px 0 0}
+fieldset label,.check label{font-weight:400;display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-right:18px}
+.check{margin-top:12px}
+.msg{margin-bottom:12px}
+.msg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button{font:inherit;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:#fff;padding:10px 16px;cursor:pointer;min-height:44px}
+@media (prefers-color-scheme:dark){button{color:#0b1220}}
+button.secondary{background:transparent;color:var(--accent)}
+button.link{border:none;background:none;color:var(--accent);padding:4px 8px;min-height:32px;text-decoration:underline}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#result{margin-top:14px}
+.verdict{border:3px solid;border-radius:12px;padding:16px}
+.verdict h2{font-size:1.4rem;margin:0 0 .3em}
+.v-high{border-color:var(--hi);background:var(--hi-bg)}.v-high h2{color:var(--hi)}
+.v-suspicious{border-color:var(--su);background:var(--su-bg)}.v-suspicious h2{color:var(--su)}
+.v-low{border-color:var(--line);background:var(--lo-bg)}.v-low h2{color:var(--lo)}
+.verdict h3{font-size:1rem;margin:1em 0 .2em}
+.verdict ul{margin:.2em 0 .2em 1.2em;padding:0}
+.small{font-size:.9rem;color:var(--muted)}
+.cta{border-left:4px solid var(--accent);padding-left:12px}
+footer{font-size:.9rem;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Is this message a scam?</h1>
+<p class="lead">Paste a message you got from a buyer, a seller, a text or an email. You get a plain-language verdict and the reasons. Free, no sign-up.</p>
+<p class="card small" id="privacy"><strong>Private by design.</strong> Everything is checked inside this page on your device. What you paste is not sent anywhere, not saved, and this page makes no network requests. Links in a message are read as text only and never opened.</p>
+
+<form class="card" id="form" autocomplete="off" novalidate>
+  <div id="messages"></div>
+  <div class="row" style="margin-top:0"><button type="button" class="secondary" id="add">Add another message to compare</button><span class="small" id="addhint">Pasted several similar messages? Add each one so I can compare them.</span></div>
+
+  <div style="margin-top:14px">
+    <label for="platform">Where did the message come from?</label>
+    <select id="platform">
+      <option value="fiverr">Fiverr</option>
+      <option value="upwork">Upwork</option>
+      <option value="ebay">eBay / other marketplace</option>
+      <option value="etsy">Etsy</option>
+      <option value="facebook">Facebook Marketplace / social DM</option>
+      <option value="email">Email</option>
+      <option value="text">Text message</option>
+      <option value="other" selected>Other / not sure</option>
+    </select>
+  </div>
+
+  <fieldset>
+    <legend>Do you see a real order or payment from this sender in your own account?</legend>
+    <label><input type="radio" name="order" value="yes"> Yes</label>
+    <label><input type="radio" name="order" value="no"> No</label>
+    <label><input type="radio" name="order" value="unsure" checked> Not sure / haven't looked</label>
+    <div class="small">Open the site or app yourself (type the address, don't tap the message) and look at Orders or Payments. This answer matters more than the wording.</div>
+  </fieldset>
+
+  <div class="check"><label><input type="checkbox" id="attach"> The message includes an attachment, screenshot or QR code</label></div>
+
+  <div class="row">
+    <button type="submit" id="check">Check this message</button>
+    <button type="button" class="secondary" id="clear">Clear everything</button>
+  </div>
+</form>
+
+<div id="result" aria-live="polite" tabindex="-1"></div>
+
+<section class="card cta" id="cta" hidden>
+  <h2>Want to know about new scams first?</h2>
+  <p>I post breakdowns of real scam messages, the red-flags checklist and alerts for free on Kyron Kunovic: Scam Teardowns. <a id="cta-link" href="#" rel="noopener noreferrer">Follow along</a></p>
+</section>
+
+<section class="card">
+  <h2>What this can't do</h2>
+  <ul class="small">
+    <li>It can be wrong in both directions. A scam can use ordinary words, and an honest message can look odd.</li>
+    <li>It can't open attachments, QR codes or images, and it never visits links. Brand-new scam wording won't be in it yet.</li>
+    <li>A friendly opener with no request ("Is this still available?") can't be judged from one message.</li>
+    <li>There is no "safe" result. The lowest result only means nothing I know about was found.</li>
+    <li>Rules updated <span id="rules-date"></span>. Rules are written for English.</li>
+  </ul>
+</section>
+<footer><p>Made by <span id="maker">Kyron Kunovic</span>. Not legal or financial advice. If money or sign-in details already went out, contact your bank or payment app first. In the US you can also report at reportfraud.ftc.gov and ic3.gov.</p></footer>
+</main>
+<script>
+/*
+ * Scam checker engine v1: text and local URL checks only, no network, no storage.
+ * Rules are intent slots (claim, ask, pressure, story, link oddities, specifics), not phrases.
+ * Works in node and in the browser.
+ *
+ * Output verdict is one of three states, never a number and never "safe":
+ *   high        High risk
+ *   suspicious  Suspicious: verify first
+ *   low         "No known scam patterns found \u2014 verify directly."
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ScamEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var RULES_UPDATED = '2026-12-04';
+  var MAX_MESSAGES = 8;
+  var MAX_CHARS = 20000;
+
+  var VERDICT_LABEL = {
+    high: 'High risk',
+    suspicious: 'Suspicious: verify first',
+    low: 'No known scam patterns found \u2014 verify directly.'
+  };
+
+  // ---------- normalisation ----------
+  function normalize(t) {
+    t = String(t == null ? '' : t).slice(0, MAX_CHARS);
+    try { t = t.normalize('NFKC'); } catch (e) { /* old engines */ }
+    // zero-width, bidi, joiners, soft hyphen, Hangul filler, combining grapheme joiner, BOM
+    t = t.replace(/[\u00ad\u034f\u115f\u1160\u180e\u200b-\u200f\u2028-\u202f\u2060-\u206f\u3164\ufeff\uffa0]/g, '');
+    // undo common defanging so link checks see the real host
+    t = t.replace(/hxxp(s?):\/\//gi, 'http$1://').replace(/\[\.\]|\(\.\)|\{\.\}/g, '.').replace(/\[:\]/g, ':').replace(/\[@\]|\(at\)/gi, '@');
+    t = t.replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"');
+    return t.replace(/[ \t]+/g, ' ');
+  }
+  function lower(t) { return t.toLowerCase(); }
+
+  // ---------- URL handling (local heuristics only; never fetched) ----------
+  var BRANDS = {
+    paypal: ['paypal.com', 'paypal.me', 'paypal.com.au', 'paypal.co.uk'],
+    ebay: ['ebay.com', 'ebay.co.uk', 'ebay.de', 'ebay.com.au', 'ebay.ca', 'ebay.fr', 'ebay.it', 'ebay.es', 'ebay.us'],
+    fiverr: ['fiverr.com'], upwork: ['upwork.com'], etsy: ['etsy.com'], shopify: ['shopify.com'],
+    amazon: ['amazon.com', 'amazon.co.uk', 'amazon.de', 'amazon.ca', 'amazon.com.au', 'amzn.to', 'amazon.in', 'amazon.co.jp'],
+    apple: ['apple.com', 'icloud.com'], icloud: ['icloud.com', 'apple.com'],
+    microsoft: ['microsoft.com', 'live.com', 'office.com', 'outlook.com', 'microsoftonline.com'],
+    outlook: ['outlook.com', 'live.com', 'office.com', 'microsoft.com'],
+    google: ['google.com', 'gmail.com', 'youtube.com', 'goo.gl', 'google.co.uk', 'googleusercontent.com', 'withgoogle.com'],
+    gmail: ['gmail.com', 'google.com'],
+    facebook: ['facebook.com', 'fb.com', 'fb.me', 'meta.com'], instagram: ['instagram.com'], whatsapp: ['whatsapp.com', 'wa.me'],
+    netflix: ['netflix.com'], spotify: ['spotify.com'], dropbox: ['dropbox.com'], docusign: ['docusign.com', 'docusign.net'],
+    adobe: ['adobe.com'], linkedin: ['linkedin.com'], discord: ['discord.com', 'discord.gg', 'discordapp.com'],
+    telegram: ['telegram.org', 't.me', 'telegram.me'], tiktok: ['tiktok.com'], patreon: ['patreon.com'],
+    chase: ['chase.com'], wellsfargo: ['wellsfargo.com'], bankofamerica: ['bankofamerica.com'], citibank: ['citibank.com', 'citi.com'],
+    usps: ['usps.com'], ups: ['ups.com'], fedex: ['fedex.com'], dhl: ['dhl.com', 'dhl.de'], irs: ['irs.gov'],
+    venmo: ['venmo.com'], zelle: ['zellepay.com', 'zelle.com'], cashapp: ['cash.app', 'cashapp.com'], stripe: ['stripe.com'],
+    wise: ['wise.com'], revolut: ['revolut.com'], coinbase: ['coinbase.com'], binance: ['binance.com', 'binance.us'],
+    metamask: ['metamask.io'], walmart: ['walmart.com'], costco: ['costco.com'], tcgplayer: ['tcgplayer.com'],
+    stockx: ['stockx.com'], goat: ['goat.com'], psacard: ['psacard.com'], beckett: ['beckett.com'], bgs: ['beckett.com'],
+    steam: ['steampowered.com', 'steamcommunity.com'], roblox: ['roblox.com']
+  };
+  // short or ambiguous brand words need a risky word in the host/path before they count
+  var AMBIGUOUS_BRANDS = { ups: 1, apple: 1, goat: 1, wise: 1, chase: 1, google: 1, steam: 1, line: 1, bgs: 1, citibank: 0 };
+  var SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'is.gd', 'ow.ly', 'rb.gy', 'cutt.ly', 'shorturl.at', 'tiny.cc', 'buff.ly', 'rebrand.ly', 'lnkd.in', 'qr.ae', 'l.ead.me', 'bl.ink', 'v.gd', 't.ly'];
+  var SHARED_HOSTS = ['drive.google.com', 'docs.google.com', 'forms.gle', 'dropbox.com', 'dl.dropboxusercontent.com', 'wetransfer.com', 'we.tl', 'mega.nz', 'mega.io', 'mediafire.com', '1drv.ms', 'onedrive.live.com', 'sharepoint.com', 'cdn.discordapp.com', 'media.discordapp.net', 'telegra.ph', 'raw.githubusercontent.com', 'github.io', 'notion.site', 'canva.com', 'sites.google.com', 'pages.dev', 'web.app', 'firebaseapp.com', 'weebly.com', 'wixsite.com', 'netlify.app', 'vercel.app', 'webflow.io', 'typeform.com', 'jotform.com', 'airtable.com', 'box.com', 'gofile.io', 'catbox.moe', 'files.fm', 'transfer.sh', 'blogspot.com', 'carrd.co'];
+  var RISKY_TLDS = ['top', 'xyz', 'click', 'live', 'shop', 'icu', 'buzz', 'cfd', 'sbs', 'rest', 'monster', 'quest', 'cyou', 'bond', 'zip', 'mov', 'vip', 'work', 'support', 'help', 'site', 'online', 'store', 'tk', 'ml', 'ga', 'cf', 'gq', 'ru', 'su'];
+  var TWO_LEVEL = /^(co|com|org|net|gov|ac|edu|or|ne|go)\.[a-z]{2}$/;
+  var RISKY_WORDS = /(login|log-in|signin|sign-in|verify|verification|secure|security|update|account|wallet|confirm|invoice|billing|payment|support|helpdesk|recover|unlock|suspend|restore|reactivate|authenticate|resolution|refund|claim|track|delivery|release)/;
+  var CONFUSABLE = { '0': 'o', '1': 'l', '3': 'e', '5': 's', '$': 's', '4': 'a', '7': 't', '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0443': 'y', '\u0456': 'i', '\u03bf': 'o', '\u03b1': 'a', '\u0455': 's', '\u04cf': 'l', '\u0131': 'i' };
+
+  function skeleton(s) {
+    s = s.toLowerCase().replace(/rn/g, 'm').replace(/vv/g, 'w').replace(/cl(?=[a-z])/g, 'd');
+    var out = '';
+    for (var i = 0; i < s.length; i++) out += CONFUSABLE[s[i]] || s[i];
+    return out.replace(/[-_]/g, '');
+  }
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev[j - 2] + 1);
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function registrable(host) {
+    var labels = host.split('.').filter(Boolean);
+    if (labels.length <= 2) return host;
+    var last2 = labels.slice(-2).join('.');
+    if (TWO_LEVEL.test(last2)) return labels.slice(-3).join('.');
+    return last2;
+  }
+  function endsWithDomain(host, dom) { return host === dom || host.slice(-(dom.length + 1)) === '.' + dom; }
+  function isOfficial(host, brand) {
+    var list = BRANDS[brand] || [];
+    for (var i = 0; i < list.length; i++) if (endsWithDomain(host, list[i])) return true;
+    return false;
+  }
+  function anyOfficial(host) {
+    for (var b in BRANDS) if (isOfficial(host, b)) return b;
+    return null;
+  }
+
+  // text -> list of {raw, host, path, userinfo}
+  var URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"'\])}]+|(?:[a-z0-9-]+\.)+(?:com|net|org|io|co|me|ly|gl|gle|to|cc|biz|info|xyz|top|click|live|shop|icu|buzz|cfd|sbs|rest|zip|mov|ru|su|tk|ml|ga|cf|gq|app|dev|page|link|site|online|store|vip|support|help|work|cyou|bond|pw|ws|nz|us|uk|de|fr|es|it|nl|in|br|jp|au|ca|id|ph|sg|za|ng)(?:\/[^\s<>"'\])}]*)?)/gi;
+  function extractUrls(text) {
+    // run the matcher per whitespace-separated token, each capped, so long dotted strings can't slow it down
+    var out = [], seen = {}, m;
+    var toks = text.split(/\s+/).slice(0, 2000);
+    toks.forEach(function (tok) {
+      tok = tok.slice(0, 300);
+      URL_RE.lastIndex = 0;
+      while ((m = URL_RE.exec(tok)) !== null) {
+        var raw = m[1].replace(/[.,;:!?]+$/, '');
+        var u = parseUrl(raw);
+        if (u && !seen[raw]) { seen[raw] = 1; out.push(u); }
+      }
+    });
+    return out;
+  }
+  function parseUrl(raw) {
+    var s = raw.replace(/^https?:\/\//i, '').replace(/^www\./i, 'www.');
+    var slash = s.search(/[\/?#]/);
+    var authority = slash < 0 ? s : s.slice(0, slash);
+    var path = slash < 0 ? '' : s.slice(slash);
+    var userinfo = '';
+    var at = authority.lastIndexOf('@');
+    if (at >= 0) { userinfo = authority.slice(0, at); authority = authority.slice(at + 1); }
+    var host = authority.replace(/:\d+$/, '').toLowerCase();
+    if (!host || host.indexOf('.') < 0) return null;
+    return { raw: raw, host: host, path: path.toLowerCase(), userinfo: userinfo.toLowerCase(), hasScheme: /^https?:\/\//i.test(raw) };
+  }
+  function ipHost(host) {
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return true;
+    if (/^0x[0-9a-f]+$/.test(host) || /^\d{8,10}$/.test(host)) return true;
+    return /^\[?[0-9a-f:]+:[0-9a-f:]+\]?$/.test(host);
+  }
+
+  var PLATFORM_DOMAINS = {
+    fiverr: ['fiverr.com'], upwork: ['upwork.com'], ebay: ['ebay.com', 'ebay.co.uk', 'ebay.de', 'ebay.com.au', 'ebay.ca'],
+    etsy: ['etsy.com'], facebook: ['facebook.com', 'fb.com', 'messenger.com'], offerup: ['offerup.com'], tcgplayer: ['tcgplayer.com']
+  };
+
+  // Returns {flags: {...}, strong: bool} describing URL findings in one message.
+  function analyzeUrls(urls, tl, platform) {
+    var f = { userinfo: [], ip: [], puny: [], brandLook: [], brandPath: [], typo: [], shortener: [], shared: [], riskyTld: [], external: [], any: urls.length > 0 };
+    urls.forEach(function (u) {
+      var host = u.host, reg = registrable(host), labelsAll = host.split('.');
+      var hostPlusPath = host + u.path;
+      if (u.userinfo && /[a-z0-9-]+\.[a-z]{2,}/.test(u.userinfo)) f.userinfo.push(host);
+      if (ipHost(host)) f.ip.push(host);
+      var hasPuny = /(^|\.)xn--/.test(host);
+      var skHost = skeleton(host.replace(/(^|\.)xn--[a-z0-9-]+/g, '$1'));
+      if (SHORTENERS.indexOf(host) >= 0 || SHORTENERS.indexOf(reg) >= 0) f.shortener.push(host);
+      for (var i = 0; i < SHARED_HOSTS.length; i++) if (endsWithDomain(host, SHARED_HOSTS[i])) { f.shared.push(host); break; }
+      var tld = labelsAll[labelsAll.length - 1];
+      if (RISKY_TLDS.indexOf(tld) >= 0) f.riskyTld.push(host);
+      if (platform && PLATFORM_DOMAINS[platform]) {
+        var ok = PLATFORM_DOMAINS[platform].some(function (d) { return endsWithDomain(host, d); });
+        if (!ok && !anyOfficial(host)) f.external.push(host);
+      }
+      var official = anyOfficial(host);
+      // brand checks
+      var regLabel = reg.split('.')[0];
+      var subLabels = host.slice(0, Math.max(0, host.length - reg.length - 1)).split('.').filter(Boolean);
+      var risky = RISKY_WORDS.test(hostPlusPath);
+      Object.keys(BRANDS).forEach(function (b) {
+        if (isOfficial(host, b)) return;
+        var ambiguous = AMBIGUOUS_BRANDS[b] === 1;
+        var inSub = subLabels.some(function (l) { return l === b || l.split('-').indexOf(b) >= 0; });
+        var inReg = regLabel !== b && regLabel.split('-').indexOf(b) >= 0;
+        var inPath = u.path.split(/[\/?=&._-]/).indexOf(b) >= 0;
+        var sk = skeleton(regLabel);
+        var typoHit = false;
+        if (b.length >= 5 && regLabel.length >= 4) {
+          var skb = skeleton(b);
+          var d = editDistance(sk, skb);
+          if (sk === skb && regLabel !== b) typoHit = true; // confusable swap of the whole name
+          else if (d === 1 && b.length >= 5) typoHit = true;
+          else if (d === 2 && b.length >= 8) typoHit = true;
+        }
+        if (hasPuny && skeleton(host).indexOf(skeleton(b)) >= 0) f.brandLook.push(host + '~' + b);
+        else if (typoHit) f.typo.push(host + '~' + b);
+        else if ((inSub || inReg) && (!ambiguous || risky)) f.brandLook.push(host + '~' + b);
+        else if (inPath && risky) f.brandPath.push(host + '~' + b);
+      });
+      if (hasPuny) f.puny.push(host);
+    });
+    return f;
+  }
+
+  // ---------- text rules ----------
+  function R(s, flags) { return new RegExp(s, flags || 'i'); }
+
+  var P = {
+    order_claim: R("(?:already|have|has been|i've|i have|just|now)\\s+(?:placed|submitted|made|created|booked|completed)\\s+(?:an?|my|the|your)?\\s*(?:order|purchase|payment|booking)|" +
+      "\\b(?:my\\s+)?order\\s+(?:is|has been|was|has already been|is already)\\s+(?:submitted|placed|complete|completed|ready|done|confirmed|created)|" +
+      "\\b(?:i\\s+(?:have|'ve)|i)\\s+(?:got|purchased|bought|ordered|hired)\\s+(?:your|the)\\s+(?:service|gig|offer|item|product|card)|\\bi\\s+(?:have|'ve)\\s+your\\s+(?:service|gig)\\b|" +
+      "all\\s+the\\s+details\\s+(?:are\\s+)?already\\s+in\\s+(?:my|the)\\s+order|i\\s+(?:have\\s+)?(?:purchased|ordered)\\s+(?:your|the)\\s+(?:gig|service)|\\border\\s+(?:is\\s+|was\\s+)?(?:already\\s+)?(?:done|completed|created|placed|submitted)\\s+(?:on|from|at|by)\\s+(?:my|me)\\b|\\border\\s+(?:is\\s+|was\\s+)?(?:placed|submitted|done|complete|created)\\s+already\\b|\\border\\s+(?:that\\s+)?i\\s+(?:just\\s+)?(?:placed|made|submitted|created)\\b"),
+    set_on_my_end: R("(?:everything|all|it|things)\\s+(?:is|are|should be|has been|'s)?\\s*(?:already\\s+)?(?:set|ready|complete|completed|done|prepared|in place|finished|sorted|good)\\s+(?:on|from|at)\\s+my\\s+(?:end|side)|(?:on|from)\\s+my\\s+(?:end|side)\\s+(?:everything|all|it)\\s+(?:is|are)?\\s*(?:set|ready|done|complete)"),
+    payment_claim: R("\\b(?:payment|funds?|money|deposit|transfer|wire)\\s+(?:has\\s+been\\s+|have\\s+been\\s+|was\\s+|were\\s+|is\\s+|are\\s+|already\\s+|has\\s+)?(?:sent|released|pending|on\\s+hold|held|processed|completed|done|made|initiated|cleared|submitted|issued)\\b|\\bi\\s+(?:have\\s+|'ve\\s+|already\\s+|just\\s+)*(?:paid|sent\\s+(?:you\\s+)?(?:the\\s+|your\\s+|a\\s+)?(?:payment|money|funds|deposit|check|cheque))|\\bpayment\\s+(?:for\\s+\\w+\\s+)?(?:is\\s+)?(?:sent|done|complete)|\\b(?:paypal|zelle|cash\\s?app|venmo|stripe|bank)\\s+(?:payment\\s+)?(?:has\\s+been\\s+|was\\s+)?(?:sent|payment|transfer)"),
+    overpay: R("\\bi\\s+(?:have\\s+|'ve\\s+)?(?:accidentally\\s+|mistakenly\\s+)?(?:over-?paid|sent\\s+(?:you\\s+)?(?:too\\s+much|extra|more\\s+than|the\\s+wrong\\s+amount)|paid\\s+(?:too\\s+much|extra|more))|(?:over-?paid|too\\s+much|more\\s+than\\s+(?:we\\s+)?agreed|wrong\\s+amount).{0,80}(?:refund|send\\s+(?:me\\s+)?back|return|difference|balance)|by\\s+mistake.{0,80}(?:refund|send\\s+back|return|difference)"),
+    ask_money_back: R("\\b(?:send|refund|return|wire|transfer|forward|pay)\\s+(?:me\\s+|us\\s+|him\\s+|her\\s+|them\\s+)?(?:back\\s+)?(?:the\\s+|that\\s+|this\\s+)?(?:difference|balance|extra|excess|remaining|rest|overpayment|surplus|remainder)|\\bsend\\s+(?:me\\s+)?back\\s+(?:the\\s+)?(?:\\$|€|£)?\\d|\\brefund\\s+(?:me\\s+)?(?:the\\s+)?(?:difference|extra|balance)|(?:shipping|freight|pickup|pick-up|courier)\\s+(?:agent|company|service|forwarder)\\b.{0,80}(?:pay|send|deduct|difference|fee|cost)|(?:pay|send|deduct)\\b.{0,80}(?:shipping|freight|pickup|courier)\\s+(?:agent|company|forwarder)|my\\s+(?:shipping\\s+)?(?:agent|courier|mover|driver|cousin|assistant)\\s+(?:will|is going to|would)\\s+(?:come|pick|collect|get)|refund\\s+(?:the\\s+)?(?:money|payment|funds)\\s+(?:to|back to)\\s+(?:me|my|this|another|a different)"),
+    ask_ship_first: R("\\b(?:send|share|give|provide|forward)\\s+(?:me\\s+)?(?:the\\s+|your\\s+)?(?:tracking|track(?:ing)?\\s+(?:number|id|link)|shipping\\s+(?:label|receipt|proof|details))|(?:ship|dispatch|send out|post)\\s+(?:it|the\\s+\\w+|them|everything)?\\s*(?:first|now|today|immediately|asap|right away|before)|(?:funds?|payment|money)\\s+(?:will\\s+)?(?:be\\s+)?(?:release|released|unlock|unlocked|credited|available)\\s+(?:after|once|when|upon)|check\\s+your\\s+(?:email|inbox|e-?mail|spam|junk)\\b|(?:confirm|verify)\\s+(?:the\\s+)?(?:payment|funds)\\s+(?:in|via|through|from)\\s+(?:the\\s+)?(?:email|message|link)"),
+    ask_forwarder: R("\\b(?:freight\\s+)?forwarder\\b|\\bre-?ship(?:per|ping)?\\b|\\bship(?:ping)?\\s+(?:it\\s+|the\\s+\\w+\\s+)?to\\s+(?:my|another|a\\s+different|an?\\s+other|the\\s+following)\\s+(?:address|agent|cousin|friend|relative|warehouse|location|forwarder|name)|\\bdifferent\\s+(?:shipping\\s+|delivery\\s+)?address\\b|\\bnot\\s+(?:the\\s+)?(?:same|billing)\\s+address\\b"),
+    ask_ff_fees: R("friends\\s*(?:and|&|n|\\+)\\s*family|family\\s*(?:and|&)\\s*friends|\\bf\\s*&\\s*f\\b|\\bf\\/f\\b|\\b(?:avoid|skip|save|dodge|bypass|cut|no)\\s+(?:us\\s+|you\\s+|me\\s+|both\\s+)?(?:the\\s+|any\\s+)?(?:platform\\s+|marketplace\\s+|service\\s+|transaction\\s+)?(?:fees?|charges?|commission|cut)\\b|\\bpay\\s+(?:you\\s+)?(?:directly|outside|off\\s?-?platform|off\\s+the\\s+platform|privately|direct)\\b|\\b(?:direct|outside|off-?platform|private)\\s+(?:payment|pay|transfer|deal|transaction)\\b|\\b(?:pay|paying|payment)\\s+(?:through|via|on|with|by)\\s+(?:my\\s+)?(?:paypal|zelle|cash\\s?app|venmo|bank|wire|crypto)\\s+(?:instead|directly|outside)|\\bpaypal\\s+friends"),
+    ask_offplatform: R("\\b(?:whats\\s?app|telegram|wechat|we\\s+chat|zalo|viber|skype|hangouts|kik|snapchat|signal\\s+(?:app|chat|me|number|group)|line\\s+app)\\b|\\b(?:on|via|through|over|to|at|using)\\s+(?:signal|discord|instagram|insta|ig|messenger|imessage|email|e-mail|gmail|outlook|yahoo|text|sms|phone|my\\s+number)\\b|\\b(?:text|call|email|dm|message|contact|reach|add|chat\\s+with|talk\\s+to)\\s+me\\s+(?:on|at|via|through|using|directly|outside|off|here)\\b|\\b(?:my|the)\\s+(?:personal\\s+)?(?:number|whats\\s?app|telegram|email|e-mail|gmail|phone|contact)\\s*(?:is|:|=)|\\boutside\\s+(?:of\\s+)?(?:fiverr|upwork|ebay|etsy|the\\s+(?:platform|app|site|website|marketplace)|here)\\b|\\boff\\s*-?\\s*(?:the\\s+)?(?:platform|site)\\b|\\b(?:continue|move|switch|take|carry)\\s+(?:this\\s+|our\\s+|the\\s+)?(?:chat|conversation|talk|discussion|deal|transaction|business|order)\\s+(?:to|on|over|via|off|outside)\\b|\\bleave\\s+(?:fiverr|upwork|ebay|the\\s+platform)\\b"),
+    ask_code: R("\\b(?:send|give|read|share|forward|tell|screenshot|provide|show|text|type|reply\\s+with)\\s+(?:me\\s+)?(?:back\\s+)?(?:the\\s+|that\\s+|this\\s+|your\\s+|a\\s+|these\\s+)?(?:6|six|4|four)?[- ]?(?:digit\\s+)?(?:verification\\s+|security\\s+|confirmation\\s+|google\\s+(?:voice\\s+)?|sms\\s+|text\\s+|one[- ]time\\s+|login\\s+|auth(?:entication)?\\s+)?(?:code|otp|pin|passcode)\\b|\\bgoogle\\s+voice\\b.{0,60}(?:code|verify|verification)|(?:code|otp|pin)\\s+(?:you|that\\s+you)\\s+(?:just\\s+)?(?:got|received|get|will\\s+get)|(?:so|to)\\s+(?:i\\s+)?(?:know|verify|confirm|prove)\\s+(?:you\\s+are|you're|that\\s+you\\s+are)\\s+(?:real|legit|a\\s+real|not\\s+a\\s+(?:bot|scam))"),
+    code_pretext: R("(?:so|to)\\s+(?:i\\s+)?(?:can\\s+|could\\s+|may\\s+)?(?:know|verify|confirm|prove|be\\s+sure)\\s+(?:you\\s+are|you're|that\\s+you\\s+are|you\\s+(?:are\\s+)?(?:a\\s+)?real)|\\bgoogle\\s+voice\\b|(?:just|recently)\\s+(?:texted|sent|emailed)\\s+(?:to\\s+)?you"),
+    ask_cred: R("\\b(?:enter|confirm|provide|send|share|give|submit|type|re-?enter)\\s+(?:me\\s+)?(?:your|the|ur)\\s+(?:account\\s+|login\\s+|online\\s+|bank\\s+|card\\s+|credit\\s+card\\s+|debit\\s+card\\s+|billing\\s+|payment\\s+|personal\\s+|security\\s+)?(?:password|passcode|credentials|login(?:\\s+details|\\s+info(?:rmation)?)?|username|ssn|social\\s+security(?:\\s+number)?|card\\s+(?:number|details|info(?:rmation)?)|cvv|cvc|pin\\b|seed\\s+phrase|recovery\\s+phrase|private\\s+key|routing\\s+number|account\\s+number|date\\s+of\\s+birth|dob\\b|identity|id\\s+(?:card|number|document)|bank\\s+details|billing\\s+details)|\\bseed\\s+phrase\\b|\\b(?:recovery|secret)\\s+phrase\\b|\\bwallet\\s+(?:connect|validation|sync|verification)\\b|\\b(?:photo|picture|scan|copy)\\s+of\\s+(?:your\\s+)?(?:id|passport|driver'?s?\\s+licen[cs]e|card)\\b"),
+    verify_cta: R("\\b(?:verify|confirm|validate|restore|reactivate|unlock|secure|re-?authenticate|re-?activate|update|reset|review|resolve)\\s+(?:your\\s+)?(?:account|identity|information|details|profile|payment(?:\\s+(?:method|details|info))?|billing(?:\\s+(?:info|details|information))?|wallet|access|membership|subscription|id|password|login)\\b|(?:log\\s?in|sign\\s?in)\\s+(?:to\\s+(?:verify|confirm|restore|unlock|continue|view|secure)|here|now|below|using|via|with|at)\\b"),
+    ask_qr: R("\\bscan\\s+(?:this\\s+|the\\s+|my\\s+|attached\\s+|below\\s+)?(?:qr|barcode|code)\\b|\\bqr\\s*-?\\s*code\\b.{0,60}(?:scan|pay|payment|login|verify|open)|\\b(?:scan|use)\\s+(?:your\\s+)?(?:phone|camera)\\s+(?:to|and)\\b"),
+    ask_callback: R("(?:\\b(?:call|contact|dial|phone|reach|ring|text|whatsapp)\\b.{0,50}(?:\\+?\\d{1,2}[\\s().-]*)?\\(?\\d{3}\\)?[\\s.-]*\\d{3}[\\s.-]*\\d{4}|\\b(?:call|contact|dial)\\s+(?:us|our\\s+(?:support|helpdesk|billing|team|agent|number)|support|customer\\s+(?:care|service)|billing)\\b)"),
+    charge_story: R("\\b(?:charged|debited|billed|invoice|renewal|renewed|subscription|transaction|order\\s+of|purchase\\s+of|unauthori[sz]ed|did\\s+not\\s+(?:authori[sz]e|make)|didn't\\s+(?:authori[sz]e|make)|geek\\s*squad|norton|mcafee|antivirus|auto-?renew|receipt|refund(?:\\s+(?:is|has)\\s+(?:pending|been\\s+(?:approved|issued)))?)\\b"),
+    ask_bad_payment: R("\\b(?:(?:buy|purchase|send|read|scratch|photo|picture|pay|paying|payment|need|want|with|using|via|in|by|accept)\\W+(?:\\w+\\W+){0,3}gift\\s*cards?)\\b|\\bgift\\s*cards?\\s+(?:codes?|numbers?|pins?)\\b|\\b(?:itunes|apple|google\\s+play|steam|amazon|target|walmart|vanilla|razer)\\s+(?:gift\\s+)?cards?\\b|\\b(?:pay|paying|paid|send|sent|payment|deposit|transfer|accept|take|taking|use|using|via|in|with|by)\\W+(?:\\w+\\W+){0,3}(?:bitcoin|btc|usdt|ethereum|eth\\b|crypto(?:currency)?|western\\s+union|moneygram|wire\\s+transfer|wire\\b|cashier'?s?\\s+che(?:ck|que)|money\\s+order|certified\\s+che(?:ck|que)|bank\\s+transfer|bank\\s+deposit|prepaid\\s+card)|\\bbitcoin\\s+atm\\b|\\bcashier'?s?\\s+che(?:ck|que)\\b|\\bmoney\\s+order\\b|\\b(?:deposit|cash|mobile\\s+deposit)\\s+(?:the|this|that|my)\\s+che(?:ck|que)\\b|\\bche(?:ck|que)\\s+(?:i|we)\\s+(?:mailed|sent|posted|issued)\\b"),
+    p2p: R("\\b(?:zelle|cash\\s?app|venmo|apple\\s+cash|paypal\\s+(?:f&f|ff|friends))\\b"),
+    deposit_to_earn: R("\\b(?:pay|send|deposit|buy|purchase)\\b.{0,50}\\b(?:to\\s+(?:unlock|release|activate|withdraw|get\\s+paid|receive)|a\\s+(?:small\\s+)?(?:deposit|fee|tax|insurance|verification|activation|registration|clearance)\\b)|\\b(?:registration|activation|clearance|release|verification|insurance|processing|unlock)\\s+fee\\b|\\bbuy\\s+(?:the\\s+)?(?:equipment|software|laptop|supplies|materials)\\b.{0,60}(?:reimburse|refund|pay\\s+you\\s+back)"),
+    ask_artifact: R("\\b(?:review|check|open|see|view|download|read|look\\s+at|take\\s+a\\s+look\\s+at|go\\s+through|go\\s+over|examine|inspect|click|use|access|find)\\s+(?:out\\s+)?(?:the\\s+|these\\s+|them\\s+|this\\s+|my\\s+|our\\s+|all\\s+)?(?:attached|attachment|attachments|document|documents|doc|docs|file|files|details|brief|requirements|instructions|link|links|here|below|screenshot|pdf|project\\s+(?:file|brief|details))\\b|\\b(?:document|file|link|brief|attachment|pdf)s?\\s+(?:that\\s+)?i(?:'ve|\\s+have)?\\s+(?:sent|shared|attached|uploaded|dropped|posted)\\b|\\bcheck\\s+(?:them|it)\\s+here\\b|\\b(?:sent|shared|attached|uploaded)\\s+(?:you\\s+)?(?:all\\s+)?(?:the\\s+|a\\s+|my\\s+)?(?:document|file|brief|link|pdf|details|requirements|instructions)\\b|\\bsee\\s+(?:the\\s+)?(?:attached|below|link)\\b|\\b(?:details|brief|requirements|instructions)\\s+(?:are|is)\\s+(?:in|inside|on|at)\\s+(?:the\\s+)?(?:attached|attachment|document|file|link|pdf)\\b|\\bhere\\s*:\\s*$|\\bhere\\s+is\\s+(?:the\\s+)?(?:link|document|file)\\b"),
+    risky_file: R("[\\w-]{1,60}\\.(?:zip|rar|7z|iso|img|html?|js|vbs|scr|exe|msi|lnk|docm|xlsm|jar|apk|bat|cmd|ps1|dmg|pkg|hta|chm|cab|ace|svg)\\b|\\b(?:password[- ]protected|encrypted)\\s+(?:zip|rar|archive|file|pdf|document)\\b|\\bpassword\\s+(?:for\\s+(?:the\\s+)?(?:zip|rar|archive|file)|is)\\b.{0,20}\\d"),
+    waiting: R("waiting\\s+for\\s+(?:you|your\\s+(?:confirmation|response|reply|start))|\\bi\\s+(?:await|am\\s+awaiting|'m\\s+awaiting)|\\bawaiting\\s+your|look(?:ing)?\\s+forward\\s+to\\s+your\\s+(?:reply|response)|\\bkindly\\s+(?:revert|respond|reply|confirm)\\b|do\\s+the\\s+needful|\\brevert\\s+back"),
+    pressure: R("\\bwithin\\s+(?:the\\s+next\\s+)?\\d+\\s*(?:hours?|hrs?|minutes?|mins?|days?)\\b|\\bfinal\\s+(?:notice|warning|reminder|attempt)\\b|\\blast\\s+(?:chance|warning|notice)\\b|\\bimmediate(?:ly)?\\s+(?:action|attention|response|payment)\\b|\\bact\\s+(?:now|immediately|fast|quickly)\\b|\\b(?:will|may|could|going\\s+to)\\s+(?:be\\s+)?(?:suspended|closed|locked|terminated|deactivated|disabled|deleted|restricted|banned|blocked|cancell?ed|frozen|permanently\\s+(?:closed|banned|disabled)|reported|charged\\s+a\\s+fee|forfeited|removed)\\b|\\b(?:expires?|expiring|expired)\\s+(?:today|tonight|soon|in\\s+\\d+)|\\b(?:legal|criminal)\\s+action\\b|\\barrest(?:ed)?\\b|\\bwarrant\\b|\\bpenalt(?:y|ies)\\b|\\bor\\s+(?:your\\s+)?(?:account|access|service|order|package)\\s+(?:will|may)\\b|\\bfailure\\s+to\\s+(?:respond|comply|verify|confirm|pay|act)\\b|\\burgent(?:ly)?\\s+(?:action|attention|response|required|notice|verification|security)|\\baction\\s+required\\b|\\bi(?:'m|\\s+am)\\s+(?:travel(?:l)?ing|leaving|flying|boarding)\\s+(?:today|tomorrow|tonight|soon|now)|\\bbefore\\s+(?:i\\s+)?(?:leave|travel|midnight|tomorrow|tonight)\\b"),
+    phish_story: R("\\b(?:unusual|suspicious|unrecognized|unauthori[sz]ed|abnormal|irregular)\\s+(?:sign-?in|log-?in|activity|access|attempt|transaction|charge|login)s?\\b|\\b(?:account|profile|access|membership|subscription|wallet|order|payment|mailbox|storage|card|service)\\s+(?:has\\s+been\\s+|have\\s+been\\s+|is\\s+|was\\s+|will\\s+be\\s+|may\\s+be\\s+|could\\s+be\\s+|are\\s+)?(?:temporarily\\s+)?(?:suspended|locked|limited|restricted|disabled|closed|on\\s+hold|compromised|frozen|deactivated|blocked|expired|full|flagged|at\\s+risk)\\b|\\b(?:payment|billing|card|transaction|renewal|delivery)\\s+(?:could\\s+not|couldn't|can't|cannot|failed|was\\s+declined|has\\s+failed|did\\s+not|didn't|unsuccessful|issue|problem|declined)\\b|\\b(?:unable|failed|couldn't|could\\s+not)\\s+to\\s+(?:process|verify|renew|validate|deliver|charge|bill)\\b|\\b(?:we\\s+(?:could\\s+not|couldn't|were\\s+unable\\s+to)|unable\\s+to)\\s+(?:deliver|verify|validate|process|renew)\\b|\\b(?:subscription|membership|plan)\\s+(?:has\\s+)?(?:expired|expires|will\\s+expire|couldn't\\s+be\\s+renewed|renewal\\s+failed|ends)\\b|\\b(?:refund|reward|prize|gift|bonus|cashback|tax\\s+refund)\\s+(?:is\\s+)?(?:pending|waiting|available|ready|approved|eligible|unclaimed)\\b|\\b(?:you\\s+(?:have\\s+)?won|you(?:'ve|\\s+have)\\s+been\\s+selected|claim\\s+your\\s+(?:reward|prize|refund|gift|bonus)|congratulations[,!])\\b|\\b(?:delivery|package|parcel|shipment)\\s+(?:attempt\\s+)?(?:failed|could\\s+not\\s+be\\s+delivered|couldn't\\s+be\\s+delivered|is\\s+on\\s+hold|is\\s+held|pending|exception|address\\s+(?:issue|problem)|requires)\\b|\\bunpaid\\s+(?:toll|fee|parking|fine|balance|invoice|tax|customs)|\\b(?:toll|parking)\\s+(?:balance|fee|violation|charge)s?\\b|\\b(?:reschedule|re-?schedule|redeliver|confirm\\s+(?:your\\s+)?(?:delivery|address))\\b|\\bcustoms\\s+(?:fee|charge|duty|clearance)\\b|\\b(?:your\\s+)?(?:invoice|receipt)\\s+(?:is\\s+)?(?:attached|ready|due|overdue|enclosed)|\\b(?:you\\s+have|you've\\s+got|new)\\s+(?:a\\s+)?(?:new\\s+)?(?:invoice|payment|voicemail|secure\\s+message|shared\\s+(?:file|document))\\b|\\b(?:document|file|folder)\\s+(?:has\\s+been\\s+)?shared\\s+with\\s+you\\b|\\b(?:sign|review)\\s+(?:the\\s+)?(?:document|contract|agreement)\\s+(?:here|now|below)\\b"),
+    free_work: R("\\b(?:free|unpaid)\\s+(?:sample|test|trial|task|work|mockup|draft|logo|revision)s?\\b|\\b(?:test|trial)\\s+(?:task|project|job|work)\\s+(?:first|before|unpaid)\\b|\\bsend\\s+(?:me\\s+)?(?:a\\s+)?(?:quick\\s+|free\\s+)?sample\\s+(?:first|before)\\b"),
+    leaving_story: R("\\b(?:i(?:'m|\\s+am)\\s+)?(?:overseas|abroad|out\\s+of\\s+the\\s+country|deployed|on\\s+(?:a\\s+)?(?:business\\s+)?trip|in\\s+(?:the\\s+)?(?:army|navy|military))\\b.{0,100}(?:pay|che(?:ck|que)|agent|ship|buy)"),
+    specifics: R("\\b(?:package|basic|standard|premium|deadline|due\\s+(?:date|on|by)|by\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next)|\\d+\\s*(?:pages?|words?|rows?|sheets?|cards?|days?|hours?|items?|pieces?|revisions?|slides?|logos?|videos?|minutes?|photos?|copies?)|can\\s+you|could\\s+you|would\\s+you|do\\s+you|are\\s+you|will\\s+you|is\\s+(?:it|this|the)\\s+\\w+\\s+still|still\\s+available|how\\s+(?:long|much|many|soon)|which|what\\s+(?:is|are|do|does|would|format|size)|when\\s+(?:can|could|will)|order\\s+(?:#|number|no)\\s*\\w*\\d)|\\?")
+  };
+
+  // ---------- per-message analysis ----------
+  function testRule(name, t) { return P[name].test(t); }
+
+  // "do not share this code", "never click links": warnings are not asks
+  var NEGATED = /\b(?:do\s+not|don't|dont|never|please\s+do\s+not|please\s+don't|should\s+not|shouldn't|will\s+never|would\s+never|won't|will\s+not)\s+(?:ever\s+)?(?:share|give|send|read|tell|forward|provide|click|open|enter|reply|respond|pay|call|scan|download|use|disclose|show)\b[^.!?\n]*/g;
+  function stripNegated(t) { return t.replace(NEGATED, ' '); }
+
+  function messageFlags(raw, ctx) {
+    var text = normalize(raw);
+    var t = stripNegated(lower(text));
+    var tt = t.trim();
+    var urls = extractUrls(text.replace(/[A-Za-z0-9-]{64,}/g, function (x) { return x.slice(0, 63); }));
+    var uf = analyzeUrls(urls, tt, ctx.platformKey);
+    var marketplace = !!ctx.marketplace;
+    var f = {};
+    f.order_claim = testRule('order_claim', t);
+    f.set_on_my_end = testRule('set_on_my_end', t);
+    f.payment_claim = testRule('payment_claim', t);
+    f.overpay = testRule('overpay', t);
+    f.ask_money_back = testRule('ask_money_back', t);
+    f.ask_ship_first = testRule('ask_ship_first', t) && (f.payment_claim || f.overpay || /\b(?:tracking|ship)/.test(t));
+    f.ask_forwarder = testRule('ask_forwarder', t);
+    f.ask_ff_fees = testRule('ask_ff_fees', t);
+    f.ask_offplatform = testRule('ask_offplatform', t) && !(ctx.platformKey === 'email' && !/(whats\s?app|telegram|signal|wechat|zalo|viber|skype)/.test(t));
+    f.ask_code = testRule('ask_code', t);
+    f.code_pretext = f.ask_code && testRule('code_pretext', t);
+    f.ask_cred = testRule('ask_cred', t);
+    f.verify_cta = testRule('verify_cta', t);
+    f.ask_qr = testRule('ask_qr', t) || !!ctx.hasAttachmentQr && /scan/.test(t);
+    f.charge_story = testRule('charge_story', t);
+    f.ask_callback = testRule('ask_callback', t) && (f.charge_story || testRule('phish_story', t));
+    f.ask_bad_payment = testRule('ask_bad_payment', t) && (marketplace || f.payment_claim || f.overpay || testRule('pressure', t) || testRule('phish_story', t) || testRule('leaving_story', t) || /\b(?:you|your)\b.{0,40}(?:gift\s*cards?)|(?:buy|purchase|send|read|scratch|photo|picture|pictures)\W+(?:\w+\W+){0,4}gift\s*cards?/.test(t));
+    f.p2p = testRule('p2p', t) && marketplace;
+    f.deposit_to_earn = testRule('deposit_to_earn', t);
+    f.ask_artifact = testRule('ask_artifact', t);
+    f.risky_file = testRule('risky_file', t);
+    f.waiting = testRule('waiting', t);
+    f.pressure = testRule('pressure', t);
+    f.phish_story = testRule('phish_story', t);
+    f.free_work = testRule('free_work', t) && marketplace;
+    f.leaving_story = testRule('leaving_story', t);
+    f.specifics = testRule('specifics', t);
+    f.dangling = /:\s*$/.test(tt) && !urls.length && (f.order_claim || f.set_on_my_end || /\b(?:here|below|following|attached|these|details)\s*:\s*$/.test(tt));
+    f.url_userinfo = uf.userinfo.length > 0;
+    f.url_brand = uf.brandLook.length > 0 || uf.typo.length > 0;
+    f.url_brand_path = uf.brandPath.length > 0;
+    f.url_ip = uf.ip.length > 0;
+    f.url_puny = uf.puny.length > 0;
+    f.url_shortener = uf.shortener.length > 0;
+    f.url_shared = uf.shared.length > 0;
+    f.url_risky_tld = uf.riskyTld.length > 0 && RISKY_WORDS.test(t);
+    f.url_external = uf.external.length > 0 && marketplace;
+    f.has_url = urls.length > 0;
+    f.foreign_url = urls.some(function (u) { return !anyOfficial(u.host); });
+    // a link to a shared-file host or a link that leaves the platform is itself an "open this" ask
+    f.ask_artifact_any = f.ask_artifact || f.dangling || f.url_shared || f.url_external || f.risky_file;
+    return { text: text, flags: f, urls: urls, tokens: tokenize(t), structure: structureOf(f) };
+  }
+
+  function tokenize(t) {
+    return t.replace(/[^a-z0-9\u00c0-\uffff\s']/g, ' ').split(/\s+/).filter(Boolean);
+  }
+  function shingles(tokens, n) {
+    var s = {}, i, count = 0;
+    if (tokens.length < n) { s[tokens.join(' ')] = 1; return s; }
+    for (i = 0; i + n <= tokens.length; i++) { s[tokens.slice(i, i + n).join(' ')] = 1; count++; }
+    return s;
+  }
+  function jaccard(a, b) {
+    var inter = 0, ua = 0, ub = 0, k;
+    for (k in a) { ua++; if (b[k]) inter++; }
+    for (k in b) ub++;
+    var uni = ua + ub - inter;
+    return uni ? inter / uni : 0;
+  }
+  // coarse slot skeleton: claim / artifact / off-platform / payment / money-back / story
+  function structureOf(f) {
+    var s = [];
+    if (f.order_claim || f.set_on_my_end) s.push('C');
+    if (f.ask_artifact_any) s.push('A');
+    if (f.ask_offplatform || f.ask_ff_fees) s.push('O');
+    if (f.payment_claim || f.overpay) s.push('P');
+    if (f.ask_money_back || f.ask_ship_first || f.ask_forwarder) s.push('M');
+    if (f.phish_story) s.push('S');
+    return s.join('+');
+  }
+
+  var STRONG_ASK_KINDS = {
+    ask_offplatform: 'offplatform', ask_ff_fees: 'offplatform_pay', ask_money_back: 'money_back', ask_forwarder: 'forwarder',
+    ask_code: 'code', ask_cred: 'credentials', ask_qr: 'qr', ask_callback: 'callback', ask_bad_payment: 'bad_payment',
+    ask_ship_first: 'ship_first', deposit_to_earn: 'pay_to_earn'
+  };
+
+  // reasons: plain language, never quoting the message
+  var REASON_TEXT = {
+    order_claim_noorder: "It says an order already exists, but you told me you can't find one in your own account.",
+    order_claim: "It says an order or payment already exists. Only your own account can confirm that.",
+    claim_ask_nospecifics: "It claims an order is placed, points you at a file or link, and has no real details about the work (no package, deadline, quantity or question).",
+    set_on_my_end: "\"Everything is set on my end\" style wording is a common template line in fake-order messages.",
+    ask_artifact: "It asks you to open a file or link before anything else.",
+    risky_file: "It mentions a file type that can carry malware or a fake login page (archive, script, web page or program).",
+    ask_offplatform: "It tries to move the conversation to another app, email or phone number, which removes the platform's protection.",
+    ask_ff_fees: "It asks for payment outside the platform (friends-and-family, \"avoid fees\", paying direct), which removes dispute protection.",
+    overpay: "It says too much was paid and asks for the difference back. That is the classic overpayment scam; the original payment is fake or reversible.",
+    ask_money_back: "It asks you to send money back, or pay a \"shipping agent\", out of money that supposedly arrived.",
+    payment_claim: "It says a payment was sent or is pending. Judge payments only from your own logged-in account, never from a message or email.",
+    ask_ship_first: "It asks for tracking, shipping first, or says to \"check your email\" before the money is visible in your account.",
+    ask_forwarder: "It wants goods sent to a forwarder or a different address than the order.",
+    ask_code: "It asks for a code sent to your phone or email. Real buyers and platforms never need that from you.",
+    ask_cred: "It asks for private details: a password, card or ID number, a seed phrase, or a photo of ID.",
+    verify_cta: "It asks you to verify, confirm or sign in to an account through a link.",
+    ask_qr: "It asks you to scan a QR code. Marketplaces do not take payment or logins that way.",
+    ask_callback: "It tells you to call a phone number about a charge or account problem, a common refund and tech-support scam.",
+    ask_bad_payment: "It involves gift cards, crypto, wire transfers, checks or money orders: payment types that are hard or impossible to reverse.",
+    pay_to_earn: "It asks you to pay a fee, deposit or purchase before you get paid.",
+    pressure: "It uses pressure or a threat (deadline, suspension, legal action) to rush you.",
+    phish_story: "It uses a common account, payment, delivery or refund story to get a click.",
+    waiting: "Pushy, formal wording (\"I await your response\") is common in template messages. Weak on its own.",
+    free_work: "It asks for free work or a sample before ordering.",
+    leaving_story: "It uses a travelling/overseas story to explain why you must act first.",
+    p2p: "It mentions a peer-to-peer payment app. On a marketplace, paying outside checkout removes protection.",
+    url_userinfo: "A link has a fake \"login@\" front so it looks like one site but goes to another.",
+    url_brand: "A link looks like a well-known brand's site but is not on that brand's real domain.",
+    url_brand_path: "A link puts a brand name in the address path on a different site.",
+    url_ip: "A link goes to a raw number address, not a normal website name.",
+    url_puny: "A link uses an international look-alike encoding (xn--) that can disguise a brand name.",
+    url_shortener: "A link is shortened, so you can't see where it goes.",
+    url_shared: "A link points to a shared-file or free hosting site, which scammers often use for fake documents and logins.",
+    url_risky_tld: "A link ends in a cheap, often abused domain type and sits next to login, payment or verification words.",
+    url_external: "A link leaves the platform you picked.",
+    attachment_noorder: "You said there is an attachment, screenshot or QR code, and you can't find a matching order. Don't open it.",
+    attachment_note: "You said there is an attachment or QR code. This page can't read those; don't open or scan anything until you've verified the sender.",
+    dangling: "The message ends with a pointer (\"check it here:\") to something that isn't visible.",
+    burst: "Several messages you pasted share the same wording or the same structure, which is typical of a template sent to many people.",
+    order_no_alone: "You couldn't find the order they mention in your own account.",
+    risky_file_yes: "Even with a real order, treat archives, scripts and web-page files from the buyer with care."
+  };
+
+  var STEPS = {
+    high: "Do not open files or links, pay, send anything back, share codes, or move the chat. Check from your own account: type the site address yourself and look at Orders or Payments. If the order or payment isn't there, it isn't real. Then report the message through the platform's own report option. If you already clicked, paid or shared a code, contact your bank or payment app now and report at reportfraud.ftc.gov or ic3.gov (US).",
+    suspicious: "Verify before you act. Open the site or app yourself (type the address, don't tap anything in the message) and look for the order or payment. Ask a question only a real customer could answer, such as which package or what deadline. Don't open files from someone who has no order.",
+    low: "This is not a safety check. Scams often use ordinary words, and fresh ones are not on any list. Verify directly: open the app or site yourself, look for the order or payment in your own account, and use contact details you already trust."
+  };
+  var PLATFORM_TIPS = {
+    fiverr: "Fiverr: open Orders yourself. Fiverr says it will never ask for your login or payment info to process a payment, and that its staff will never suggest you scan a QR code. It also says to be wary of links and attachments from someone you have no order with (Fiverr Help Center).",
+    upwork: "Upwork: check your Contracts and Messages inside Upwork. Upwork lists requests to pay outside Upwork, share contact info before a contract, pay upfront, cash checks, or work for free as scam signs (Upwork Help Center).",
+    ebay: "eBay: confirm payment in your own account, not from an email. eBay says it doesn't allow sales completed outside eBay and that you should never accept an overpayment and send back the difference (eBay Security Center).",
+    etsy: "Etsy: check your Shop Manager orders. Keep messages and payment inside Etsy until payment shows in your own account.",
+    facebook: "Marketplace and social DMs: move nothing off the app until payment is visible in your own account, and never read out a code.",
+    email: "Email: don't use the links or phone numbers in the message. Sign in to the real site by typing its address.",
+    text: "Text message: don't tap the link. Open the app or type the website yourself.",
+    other: "Check the order, payment or notice directly in your own account, not through anything in the message."
+  };
+
+  var PLATFORMS = {
+    fiverr: { label: 'Fiverr', marketplace: true }, upwork: { label: 'Upwork', marketplace: true },
+    ebay: { label: 'eBay / marketplace', marketplace: true, key: 'ebay' },
+    etsy: { label: 'Etsy', marketplace: true }, facebook: { label: 'Facebook Marketplace / social DM', marketplace: true },
+    email: { label: 'Email', marketplace: false }, text: { label: 'Text message', marketplace: false },
+    other: { label: 'Other / not sure', marketplace: false }
+  };
+
+  // ---------- verdict ----------
+  function verdictOf(msgs, opts) {
+    var order = opts.orderExists === 'no' ? false : opts.orderExists === 'yes' ? true : null;
+    var attach = !!opts.hasAttachmentQr;
+    var reasons = [];   // [id, weight]
+    var level = 0;      // 0 low, 1 suspicious, 2 high
+    function raise(l, id, w) { if (l > level) level = l; if (id) reasons.push([id, (l === 2 ? 100 : l === 1 ? 50 : 10) + (w || 0)]); }
+    function note(id, w) { reasons.push([id, (w || 0)]); }
+
+    var perMsg = [];
+    msgs.forEach(function (m, idx) {
+      var f = m.flags, lv = 0, rs = [];
+      function up(l, id, w) { if (l > lv) lv = l; rs.push([id, (l === 2 ? 100 : l === 1 ? 50 : 10) + (w || 0)]); }
+      var claimOrder = (f.order_claim || f.set_on_my_end) && order !== true;
+      var claimPay = (f.payment_claim || f.overpay) && order !== true;
+      var claim = claimOrder || claimPay;
+      var kinds = {}, kindCount = 0;
+      Object.keys(STRONG_ASK_KINDS).forEach(function (k) { if (f[k]) { kinds[STRONG_ASK_KINDS[k]] = k; kindCount++; } });
+      var strongAsk = kindCount > 0;
+      var artifact = f.ask_artifact_any || (attach && claim);
+      var urlBad = f.url_userinfo || f.url_brand;
+      var urlOdd = f.url_ip || f.url_puny || f.url_brand_path || f.url_risky_tld || (f.url_shortener && (claim || strongAsk || f.pressure || f.phish_story));
+      var pressureGate = f.pressure && (f.ask_cred || f.verify_cta || f.ask_code || f.ask_callback || f.ask_bad_payment || f.ask_money_back || f.ask_ff_fees || f.ask_qr || urlBad || urlOdd || f.phish_story || f.deposit_to_earn);
+
+      // ---- hard High
+      if (f.url_userinfo) up(2, 'url_userinfo');
+      if (f.url_brand) up(2, 'url_brand');
+      if (claimOrder && (artifact || strongAsk) && order === false) {
+        var strongKinds = ['offplatform', 'offplatform_pay', 'money_back', 'code', 'credentials', 'qr', 'bad_payment'].some(function (k) { return kinds[k]; }) || f.risky_file;
+        if (!f.specifics || strongKinds) {
+          up(2, f.specifics ? 'order_claim_noorder' : 'claim_ask_nospecifics', 5);
+          if (f.set_on_my_end) up(2, 'set_on_my_end');
+          if (artifact) up(2, f.risky_file ? 'risky_file' : 'ask_artifact');
+        }
+      }
+      if ((f.payment_claim || f.overpay) && order !== true && (f.ask_money_back || f.ask_ship_first || f.ask_forwarder || f.ask_bad_payment)) {
+        up(2, f.overpay ? 'overpay' : 'payment_claim', 6);
+        ['ask_money_back', 'ask_ship_first', 'ask_forwarder', 'ask_bad_payment'].forEach(function (k) { if (f[k]) up(2, k); });
+      }
+      if (f.overpay && f.ask_money_back) { up(2, 'overpay', 6); up(2, 'ask_money_back'); }
+      if (f.ask_code && (f.code_pretext || claim || f.pressure || f.ask_offplatform || f.ask_ff_fees || f.leaving_story || f.p2p || f.ask_cred || f.verify_cta)) { up(2, 'ask_code', 8); if (f.pressure) up(2, 'pressure'); }
+      if (pressureGate) {
+        up(2, 'pressure', 2);
+        ['ask_cred', 'verify_cta', 'ask_code', 'ask_callback', 'ask_bad_payment', 'ask_money_back', 'ask_ff_fees', 'ask_qr', 'deposit_to_earn', 'phish_story'].forEach(function (k) { if (f[k]) up(2, k); });
+        if (urlBad) up(2, 'url_brand'); if (urlOdd) up(2, f.url_ip ? 'url_ip' : f.url_puny ? 'url_puny' : 'url_risky_tld');
+      }
+      if ((f.ask_cred || f.verify_cta) && f.has_url && (f.phish_story || urlOdd || f.url_shared || f.url_shortener)) { up(2, f.ask_cred ? 'ask_cred' : 'verify_cta', 3); up(2, 'phish_story'); if (urlOdd || f.url_shared || f.url_shortener) up(2, f.url_shared ? 'url_shared' : 'url_shortener'); }
+      if (f.ask_callback && (f.charge_story || f.phish_story)) { up(2, 'ask_callback', 6); up(2, 'phish_story'); }
+      if (f.phish_story && f.has_url && (urlOdd || f.url_shared)) { up(2, 'phish_story', 2); up(2, f.url_shared ? 'url_shared' : f.url_ip ? 'url_ip' : f.url_puny ? 'url_puny' : 'url_risky_tld'); }
+      if (kindCount >= 2) { Object.keys(kinds).forEach(function (k) { up(2, kinds[k], 4); }); }
+      if (strongAsk && (f.phish_story || f.leaving_story || f.deposit_to_earn)) { Object.keys(kinds).forEach(function (k) { up(2, kinds[k], 3); }); up(2, f.phish_story ? 'phish_story' : f.leaving_story ? 'leaving_story' : 'pay_to_earn'); }
+      if (f.risky_file && (claim || f.pressure || f.phish_story) && !(order === true && !f.pressure)) { up(2, 'risky_file', 5); }
+      if (f.ask_qr && (claim || f.phish_story || f.ask_cred || f.url_shared || f.has_url)) up(2, 'ask_qr', 5);
+
+      // ---- Suspicious
+      if (claim && artifact && lv < 2) { up(1, claimOrder ? 'claim_ask_nospecifics' : 'payment_claim', f.specifics ? -20 : 0); if (f.set_on_my_end) up(1, 'set_on_my_end'); up(1, f.risky_file ? 'risky_file' : 'ask_artifact'); }
+      if (claim && strongAsk) { up(1, claimOrder ? 'order_claim' : 'payment_claim'); Object.keys(kinds).forEach(function (k) { up(1, kinds[k]); }); }
+      if (claimOrder && (f.waiting || f.set_on_my_end) && !f.specifics) { up(1, 'order_claim'); if (f.set_on_my_end) up(1, 'set_on_my_end'); if (f.waiting) up(1, 'waiting', -30); }
+      if (order === false && claimOrder) up(1, 'order_no_alone');
+      if (strongAsk) Object.keys(kinds).forEach(function (k) { up(1, kinds[k]); });
+      if (f.verify_cta && f.foreign_url) up(1, 'verify_cta');
+      if (f.p2p && !strongAsk && (f.ask_ff_fees || f.payment_claim)) up(1, 'p2p');
+      if (f.phish_story && (f.has_url || f.pressure)) { up(1, 'phish_story'); if (f.pressure) up(1, 'pressure'); }
+      if (f.url_ip || f.url_puny) up(1, f.url_ip ? 'url_ip' : 'url_puny');
+      if (f.url_brand_path) up(1, 'url_brand_path');
+      if (f.url_risky_tld) up(1, 'url_risky_tld');
+      if (f.risky_file && order !== true) up(1, 'risky_file', -5);
+      if (f.risky_file && order === true) up(1, 'risky_file_yes', -5);
+      if (f.url_shared && (claim || f.pressure || f.phish_story || strongAsk)) up(1, 'url_shared');
+      if (f.url_external && claim) up(1, 'url_external');
+      if (f.url_shortener && (claim || strongAsk || f.pressure || f.phish_story)) up(1, 'url_shortener');
+      if (f.pressure && claim) up(1, 'pressure');
+      if (f.leaving_story && (claimPay || strongAsk)) up(1, 'leaving_story');
+      if (f.free_work && claim) up(1, 'free_work');
+      if (attach && order === false) up(1, 'attachment_noorder');
+      // ---- context notes (never raise)
+      if (f.dangling && lv > 0) rs.push(['dangling', 20]);
+      if (f.waiting && lv > 0) rs.push(['waiting', 5]);
+      if (f.free_work && lv === 0) rs.push(['free_work', 4]);
+      if (f.url_shortener && lv === 0) rs.push(['url_shortener', 4]);
+      if (f.url_shared && lv === 0) rs.push(['url_shared', 4]);
+      if (f.ask_artifact && lv === 0) rs.push(['ask_artifact', 3]);
+      if (f.ask_artifact && lv === 0 && order === true && f.risky_file) rs.push(['risky_file_yes', 4]);
+      perMsg.push({ level: lv, reasons: rs, claimOrder: claimOrder, claimPay: claimPay, kinds: kinds, claim: claim });
+      if (lv > level) level = lv;
+      rs.forEach(function (r) { reasons.push(r); });
+    });
+
+    // ---- burst across pasted messages
+    var burst = false;
+    if (msgs.length >= 2) {
+      var sh = msgs.map(function (m) { return shingles(m.tokens, 3); });
+      for (var i = 0; i < msgs.length && !burst; i++) {
+        for (var j = i + 1; j < msgs.length; j++) {
+          var sim = jaccard(sh[i], sh[j]);
+          var si = msgs[i].structure, sj = msgs[j].structure;
+          var sameSkeleton = si && si === sj && si.split('+').length >= 2;
+          var sharedCA = si.indexOf('C') >= 0 && sj.indexOf('C') >= 0 && si.indexOf('A') >= 0 && sj.indexOf('A') >= 0;
+          var flagged = function (k) { var f = msgs[k].flags; return f.order_claim || f.set_on_my_end || f.ask_artifact_any || f.ask_offplatform || f.ask_ff_fees || f.payment_claim || f.overpay || f.ask_money_back || f.phish_story || f.ask_cred || f.ask_code; };
+          var similar = sim >= 0.5 || ((sameSkeleton || sharedCA) && sim >= 0.1);
+          var coreI = msgs[i].flags.order_claim || msgs[i].flags.set_on_my_end || msgs[i].flags.payment_claim || msgs[i].flags.overpay;
+          var coreJ = msgs[j].flags.order_claim || msgs[j].flags.set_on_my_end || msgs[j].flags.payment_claim || msgs[j].flags.overpay;
+          var bothClaim = coreI && coreJ;
+          if (similar && flagged(i) && flagged(j) && (order !== true || sim >= 0.5)) { burst = 'high'; break; }
+          var bothTemplateLine = msgs[i].flags.set_on_my_end && msgs[j].flags.set_on_my_end;
+          if (bothClaim && (bothTemplateLine || order === false)) { burst = 'high'; break; }
+          if (bothClaim && order !== true) burst = burst || 'suspicious';
+          if (sim >= 0.6) burst = burst || 'suspicious';
+        }
+      }
+      if (burst === 'high') raise(2, 'burst', 4);
+      else if (burst === 'suspicious') raise(1, 'burst', -10);
+    }
+
+    // Attachment/QR note when nothing else fires
+    if (attach && order !== false) note('attachment_note', 6);
+    if (attach && order === false && level === 0) raise(1, 'attachment_noorder');
+
+    // never lower: nothing above reduces level for "clean domain", HTTPS, auth passes, etc.
+    var verdict = level === 2 ? 'high' : level === 1 ? 'suspicious' : 'low';
+    // de-dup reasons, order by weight
+    var seen = {}, ids = [];
+    reasons.sort(function (a, b) { return b[1] - a[1]; }).forEach(function (r) { if (!seen[r[0]] && REASON_TEXT[r[0]]) { seen[r[0]] = 1; ids.push(r[0]); } });
+    return { verdict: verdict, reasonIds: ids, burst: burst || null };
+  }
+
+  // ---------- public API ----------
+  function analyze(messages, options) {
+    options = options || {};
+    if (typeof messages === 'string') messages = [messages];
+    messages = (messages || []).map(function (m) { return String(m == null ? '' : m); }).filter(function (m) { return m.trim().length; }).slice(0, MAX_MESSAGES);
+    var pk = options.platform && PLATFORMS[options.platform] ? options.platform : 'other';
+    var platform = PLATFORMS[pk];
+    var ctx = { platformKey: pk, marketplace: platform.marketplace, hasAttachmentQr: !!options.hasAttachmentQr };
+    var msgs = messages.map(function (m) { return messageFlags(m, ctx); });
+    if (!msgs.length) return { verdict: 'low', label: VERDICT_LABEL.low, reasons: [], step: STEPS.low, tip: PLATFORM_TIPS[pk] || PLATFORM_TIPS.other, empty: true, rulesUpdated: RULES_UPDATED };
+    var v = verdictOf(msgs, { orderExists: options.orderExists === 'yes' || options.orderExists === 'no' ? options.orderExists : 'unsure', hasAttachmentQr: !!options.hasAttachmentQr });
+    var shown = v.reasonIds.slice(0, 4).map(function (id) { return REASON_TEXT[id]; });
+    return {
+      verdict: v.verdict,
+      label: VERDICT_LABEL[v.verdict],
+      reasons: shown,
+      reasonIds: v.reasonIds,
+      step: STEPS[v.verdict],
+      tip: PLATFORM_TIPS[pk] || PLATFORM_TIPS.other,
+      burst: v.burst,
+      messageCount: msgs.length,
+      rulesUpdated: RULES_UPDATED
+    };
+  }
+
+  return { analyze: analyze, normalize: normalize, extractUrls: extractUrls, VERDICT_LABEL: VERDICT_LABEL, PLATFORMS: PLATFORMS, RULES_UPDATED: RULES_UPDATED, MAX_MESSAGES: MAX_MESSAGES, MAX_CHARS: MAX_CHARS, _internals: { messageFlags: messageFlags, editDistance: editDistance, skeleton: skeleton, registrable: registrable } };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  // ---- config to fill before publishing ----
+  var CONFIG = {
+    // Confirmed. Shown in the footer as "Made by Kyron Kunovic".
+    makerName: 'Kyron Kunovic',
+    // Page name: Kyron Kunovic: Scam Teardowns
+    // Paste the live https URL once the Patreon page exists, then run: node build.js
+    // Leave as '' so the call-to-action stays hidden. Do not put a fake or example URL here.
+    patreonUrl: ''
+  };
+  var MAX = ScamEngine.MAX_MESSAGES;
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('messages');
+
+  function addBox(text) {
+    var n = box.children.length + 1;
+    if (n > MAX) return;
+    var d = document.createElement('div'); d.className = 'msg';
+    var head = document.createElement('div'); head.className = 'msg-head';
+    var lab = document.createElement('label'); lab.textContent = n === 1 ? 'Paste the message' : 'Message ' + n;
+    var ta = document.createElement('textarea'); ta.maxLength = ScamEngine.MAX_CHARS; ta.id = 'msg-' + n; lab.htmlFor = ta.id;
+    ta.setAttribute('spellcheck', 'false');
+    if (text) ta.value = text;
+    head.appendChild(lab);
+    if (n > 1) {
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'link'; rm.textContent = 'Remove';
+      rm.onclick = function () { box.removeChild(d); relabel(); };
+      head.appendChild(rm);
+    }
+    d.appendChild(head); d.appendChild(ta); box.appendChild(d);
+    $('add').disabled = box.children.length >= MAX;
+    return ta;
+  }
+  function relabel() {
+    Array.prototype.forEach.call(box.children, function (d, i) { d.querySelector('label').textContent = i === 0 ? 'Paste the message' : 'Message ' + (i + 1); });
+    $('add').disabled = box.children.length >= MAX;
+  }
+  function values() { return Array.prototype.map.call(box.querySelectorAll('textarea'), function (t) { return t.value; }); }
+  function orderAnswer() { var r = document.querySelector('input[name=order]:checked'); return r ? r.value : 'unsure'; }
+
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+  function render(res) {
+    var out = $('result'); out.textContent = '';
+    var v = el('div', null, 'verdict v-' + res.verdict);
+    v.setAttribute('role', 'region'); v.setAttribute('aria-label', 'Result');
+    v.appendChild(el('h2', res.label));
+    if (res.empty) { v.appendChild(el('p', 'Nothing was pasted, so nothing was checked.')); out.appendChild(v); return; }
+    if (res.reasons.length) {
+      v.appendChild(el('h3', res.verdict === 'low' ? 'Worth knowing' : 'Why'));
+      var ul = el('ul'); res.reasons.forEach(function (r) { ul.appendChild(el('li', r)); }); v.appendChild(ul);
+    } else if (res.verdict === 'low') {
+      v.appendChild(el('p', 'I did not find any of the scam patterns I know about in this text.'));
+    }
+    v.appendChild(el('h3', res.verdict === 'low' ? 'Verify directly' : 'What to do next'));
+    v.appendChild(el('p', res.step));
+    v.appendChild(el('p', res.tip, 'small'));
+    if (res.burst) v.appendChild(el('p', 'Compared ' + res.messageCount + ' messages.', 'small'));
+    v.appendChild(el('p', 'This result is a pattern match on what you pasted, not a judgement of a person.', 'small'));
+    out.appendChild(v);
+    out.focus();
+  }
+
+  function run() {
+    var res = ScamEngine.analyze(values(), { platform: $('platform').value, orderExists: orderAnswer(), hasAttachmentQr: $('attach').checked });
+    render(res);
+    return res;
+  }
+
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  $('add').addEventListener('click', function () { var t = addBox(); if (t) t.focus(); });
+  $('clear').addEventListener('click', function () {
+    box.textContent = ''; addBox(); $('result').textContent = ''; $('attach').checked = false;
+    document.querySelector('input[name=order][value=unsure]').checked = true; $('platform').value = 'other';
+  });
+
+  $('rules-date').textContent = ScamEngine.RULES_UPDATED;
+  $('maker').textContent = CONFIG.makerName;
+  if (CONFIG.patreonUrl && /^https:\/\//.test(CONFIG.patreonUrl)) { $('cta-link').href = CONFIG.patreonUrl; $('cta').hidden = false; }
+  addBox();
+
+  // Headless self-test: open index.html with the hash selftest; result lines are written to a pre element. Drives the real form.
+  if (location.hash === '#selftest') {
+    var cases = [
+      { name: 'low', msgs: ['Hi, can you do 40 rows by Friday? Which file format do you need?'], p: 'fiverr', o: 'unsure', a: false, expect: 'low' },
+      { name: 'suspicious', msgs: ["Hello\nI have already placed an order for your service\nAll is already set on my end\nPlease review the document I've sent you below\nWaiting for you. Thanks."], p: 'fiverr', o: 'unsure', a: false, expect: 'suspicious' },
+      { name: 'high-no-order', msgs: ["Hello\nI have already placed an order for your service\nAll is already set on my end\nPlease review the document I've sent you below\nWaiting for you. Thanks."], p: 'fiverr', o: 'no', a: false, expect: 'high' },
+      { name: 'burst', msgs: ["Hello!\nI've submitted my order, and everything is complete on my side.\nKindly take a look at the attached document.\nI await your response. Thank you.", "Hello,\nMy order has been submitted and everything is ready on my end.\nPlease review the attached document.\nI look forward to your reply. Thank you."], p: 'fiverr', o: 'unsure', a: false, expect: 'high' }
+    ];
+    var lines = [];
+    cases.forEach(function (c) {
+      $('clear').click();
+      box.querySelector('textarea').value = c.msgs[0];
+      for (var i = 1; i < c.msgs.length; i++) { $('add').click(); box.lastChild.querySelector('textarea').value = c.msgs[i]; }
+      $('platform').value = c.p;
+      document.querySelector('input[name=order][value=' + c.o + ']').checked = true;
+      $('attach').checked = c.a;
+      $('check').click();
+      var got = $('result').querySelector('.verdict');
+      var cls = got ? got.className.replace('verdict v-', '') : 'none';
+      var label = got ? got.querySelector('h2').textContent : '';
+      lines.push((cls === c.expect ? 'PASS' : 'FAIL') + ' ' + c.name + ' -> ' + cls + ' | ' + label);
+    });
+    $('clear').click();
+    var pre = document.createElement('pre'); pre.id = 'selftest-out'; pre.textContent = lines.join('\n') + '\nDONE';
+    document.body.appendChild(pre);
+  }
+})();
+
+</script>
+</body>
+</html>
